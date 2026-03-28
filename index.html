@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nonioaey Payment - Cute Cloud Aero Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&family=Itim&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-blue: #00BFFF;
+            --luxury-navy: #004080;
+            --glass-white: rgba(255, 255, 255, 0.5); /* กึ่งโปร่งใสเพื่อเน้นกระจก */
+        }
+
+        body {
+            /* ใช้ฟอนต์ Prompt และโทนสีขาวสะอาดจากชุดที่ 1 */
+            font-family: 'Prompt', sans-serif;
+            background: #ffffff;
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* [ลูกเล่นชุดที่ 2] ระบบฟองอากาศลอยขึ้น */
+        .bubble {
+            position: fixed;
+            bottom: -50px;
+            background: rgba(173, 216, 230, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rise 8s infinite ease-in;
+            z-index: 1;
+            backdrop-filter: blur(1px);
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        /* กรอบกระจกแก้วบับเบิล (Aero Glass Curve) - ปรับปรุงให้ละมุน */
+        .bubble-glass {
+            background: rgba(255, 255, 255, 0.3); /* โปร่งใสขึ้น */
+            backdrop-filter: blur(10px) saturate(140%);
+            border: 2px solid rgba(135, 206, 235, 0.4); /* ขอบสว่างเน้นกระจก */
+            border-radius: 35px; /* มนมากขึ้น */
+            box-shadow: 0 10px 30px rgba(135, 206, 235, 0.15), 
+                        inset 0 0 15px rgba(255, 255, 255, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .bubble-glass:hover {
+            transform: translateY(-4px);
+            border-color: var(--brand-blue);
+            box-shadow: 0 15px 35px rgba(135, 206, 235, 0.2), 
+                        inset 0 0 20px rgba(255, 255, 255, 0.6);
+        }
+
+        /* [ลูกเล่นชุดที่ 2] ข้อความดึ๋งๆ */
+        .wiggle {
+            display: inline-block;
+            animation: wiggle 2.5s infinite ease-in-out;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(1.5deg) scale(1.03); }
+        }
+
+        /* [สีจากชุดที่ 1] Luxury Blue Text */
+        .luxury-blue { color: var(--luxury-navy); }
+        .text-glow { text-shadow: 0 0 10px rgba(0, 191, 255, 0.2); }
+
+        /* [ลูกเล่นชุดที่ 2] ปุ่มคัดลอก + ควันระเบิด - ปรับสี */
+        .btn-copy {
+            background: linear-gradient(180deg, #87CEEB 0%, #00BFFF 100%);
+            color: white;
+            font-weight: 700;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.25);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .btn-copy:hover {
+            transform: scale(1.08);
+            filter: brightness(1.1);
+        }
+
+        .smoke-particle {
+            position: absolute;
+            background: #87CEEB;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: explode 0.6s ease-out forwards;
+        }
+        @keyframes explode {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .inner-bubble {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(135, 206, 235, 0.2);
+            border-radius: 22px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center py-10 px-4">
+    <div id="bubbles-container"></div>
+
+    <div id="toast" class="fixed top-8 z-50 bg-white/80 backdrop-blur-md text-cyan-600 px-10 py-3 rounded-full font-bold shadow-2xl opacity-0 transition-all pointer-events-none border-2 border-cyan-100">
+        ✔ คัดลอกสำเร็จแล้วค๊าา 🫧
+    </div>
+
+    <main class="max-w-6xl w-full relative z-10 flex flex-col md:flex-row gap-8 items-start">
+        
+        <div class="w-full md:w-[320px] flex flex-col gap-6">
+            <div class="bubble-glass p-8 text-center">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Store Name</p>
+                <h2 class="text-xl font-black luxury-blue mb-1 wiggle text-glow">Nonioaey Payment</h2>
+                <div class="inline-block px-4 py-0.5 bg-cyan-50 rounded-full text-[9px] font-bold text-cyan-600 border border-cyan-100 uppercase">Gateway</div>
+            </div>
+
+            <div class="bubble-glass p-8 text-center border-l-4 border-l-cyan-300">
+                <h3 class="text-lg font-bold luxury-blue mb-2.5 wiggle">📢 กฎสำคัญ!</h3>
+                <p class="text-sm text-slate-500 leading-relaxed font-medium">
+                    รบกวน <span class="text-cyan-600 font-bold underline decoration-dotted">โน๊ตสลิป</span> ทุกครั้งน้า<br>
+                    ถ้าลืม.. โอนใหม่ <span class="bg-cyan-100 px-2 rounded-full text-cyan-600">0.1</span> นะคะ 🐬
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full md:flex-1 bubble-glass p-10 flex flex-col items-center relative">
+            <span class="absolute top-10 left-10 text-cyan-400 opacity-30 wiggle text-2xl">🫧</span>
+            <span class="absolute bottom-10 right-10 text-cyan-400 opacity-30 wiggle text-2xl" style="animation-delay: 1s">🫧</span>
+
+            <div class="text-center mb-8">
+                <p class="text-sm font-light text-slate-400">โอนเงินได้ทางนี้ค๊าา</p>
+                <h1 class="text-4xl md:text-5xl font-black luxury-blue mb-1 tracking-tighter uppercase wiggle text-glow">
+                    PAYMENT<span class="text-cyan-500">AERO</span>
+                </h1>
+                <div class="h-1 w-20 bg-gradient-to-r from-transparent via-cyan-400 to-transparent mx-auto rounded-full blur-[0.5px]"></div>
+            </div>
+
+            <div class="w-full max-w-md space-y-5">
+                <div class="text-center">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Account Holder</p>
+                    <p class="text-2xl font-bold luxury-blue">ศศิกานต์ น้ำเขียว 🔋</p>
+                </div>
+
+                <div class="inner-bubble p-4 flex items-center justify-between hover:bg-white/60 transition-all group shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-300 to-green-500 rounded-2xl flex items-center justify-center text-white text-xl font-bold shadow-lg border-2 border-white/60">K</div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Kasikorn Bank</p>
+                            <p class="text-xl font-bold luxury-blue tracking-wider">131-1-45867-8</p>
+                        </div>
+                    </div>
+                    <button onclick="copyText('1311458678', this)" class="btn-copy px-6 py-2 text-xs">คัดลอก</button>
+                </div>
+
+                <div class="inner-bubble p-4 flex items-center justify-between hover:bg-white/60 transition-all group shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-300 to-red-400 rounded-2xl flex items-center justify-center text-white text-xl font-bold shadow-lg border-2 border-white/60">W</div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">TrueMoney Wallet</p>
+                            <p class="text-xl font-bold luxury-blue tracking-wider">0826348896</p>
+                        </div>
+                    </div>
+                    <button onclick="copyText('0826348896', this)" class="btn-copy px-6 py-2 text-xs">คัดลอก</button>
+                </div>
+            </div>
+
+            <div class="w-full max-w-lg mt-8 space-y-4">
+                <div class="inner-bubble px-6 py-3.5 text-center flex items-center gap-3 border border-dashed border-cyan-200 shadow-inner">
+                    <span class="text-xl">✍️</span>
+                    <p class="text-sm font-semibold luxury-blue/80 italic">
+                        ช่องโน๊ตสลิป: ซื้อขายกับFb:Nonioaey
+                    </p>
+                </div>
+                
+                <div class="inner-bubble px-6 py-3 text-center border-b-2 border-b-cyan-300 shadow-inner">
+                    <p class="text-sm font-semibold luxury-blue/80">โอนเเล้วส่งสลิปไว้ได้ในเเชทเลยค่ะ</p>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="w-full md:w-[320px] flex flex-col gap-6">
+            <div class="bubble-glass p-8">
+                <h3 class="text-center text-lg font-bold luxury-blue mb-5 wiggle text-glow">📱 ช่องทางติดต่อ</h3>
+                <div class="flex flex-col gap-3.5">
+                    <a href="https://www.facebook.com/profile.php?id=61554192600355" target="_blank" class="inner-bubble p-3 text-center text-sm font-semibold luxury-blue/90 hover:bg-cyan-500 hover:text-white transition-all shadow-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                        FACEBOOK
+                    </a>
+                    <a href="https://line.me/ti/p/LfBtdhlrVa" target="_blank" class="inner-bubble p-3 text-center text-sm font-semibold luxury-blue/90 hover:bg-green-500 hover:text-white transition-all shadow-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.25 12c0-5.523-4.477-10-10-10S2.25 6.477 2.25 12a10 10 0 0 0 3.164 7.28c.324.285.45.642.368 1.07l-.37 2.053a.5.5 0 0 0 .668.563l2.254-.834a1 1 0 0 1 .73-.016C10.02 22.182 11.002 22.25 12 22.25c5.523 0 10-4.477 10-10zM12 2.75A9.25 9.25 0 0 1 21.25 12C21.25 17.11 17.11 21.25 12 21.25c-.97 0-1.93-.075-2.846-.226l-2.031.751 2.031-11.226c-1.41-.856-1.571-2.023-.331-2.903a9.25 9.25 0 0 1 1.224-1.224zM7.228 10.05a1.228 1.228 0 1 1 2.456 0 1.228 1.228 0 0 1-2.456 0zM10.842 10.05a1.228 1.228 0 1 1 2.456 0 1.228 1.228 0 0 1-2.456 0zM14.456 10.05a1.228 1.228 0 1 1 2.456 0 1.228 1.228 0 0 1-2.456 0z"/></svg>
+                        LINE OFFICAL
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-12 text-slate-300 font-bold text-[10px] tracking-[0.3em] uppercase wiggle">
+        © 2026 Nonioaey स्टूडियो • White Glass Edition
+    </footer>
+
+    <script>
+        // สร้างฟองอากาศโทนฟ้าใส (Bubble Theme)
+        const bubbleContainer = document.getElementById('bubbles-container');
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            const size = Math.random() * 40 + 15 + 'px'; // ขนาดบับเบิล
+            bubble.style.width = size;
+            bubble.style.height = size;
+            bubble.style.left = Math.random() * 100 + 'vw'; // สุ่มตำแหน่ง
+            bubble.style.animationDuration = Math.random() * 4 + 6 + 's'; // สุ่มความเร็ว
+            bubbleContainer.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 8000); // ลบออกเมื่อลอยสูง
+        }
+        setInterval(createBubble, 800); // สร้างบับเบิลใหม่ทุก 0.8 วินาที
+
+        // คัดลอก + เอฟเฟกต์ควันบับเบิลระเบิด (Smoke Effect)
+        function copyText(text, btn) {
+            navigator.clipboard.writeText(text);
+            
+            // เอฟเฟกต์ Smoke Particle
+            for(let i=0; i<10; i++) {
+                const p = document.createElement('div');
+                p.classList.add('smoke-particle');
+                const size = Math.random() * 12 + 6 + 'px';
+                p.style.width = size;
+                p.style.height = size;
+                p.style.left = '50%';
+                p.style.top = '50%';
+                p.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+                p.style.setProperty('--ty', (Math.random() - 0.5) * 100 + 'px');
+                btn.appendChild(p);
+                setTimeout(() => p.remove(), 600);
+            }
+
+            // แสดง Toast แจ้งเตือน
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
